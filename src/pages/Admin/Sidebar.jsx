@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import {
   LayoutDashboard,
   FolderKanban,
+  FolderOpen,
   Users,
   UserCog,
   FileText,
@@ -19,6 +20,8 @@ import logo from '../../assets/logo.jpg';
 const NAV_ITEMS = [
   { key: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { key: 'projects', label: 'My Projects', icon: FolderKanban },
+  // NEW: Pre-built Educational & Business projects with selectable questions
+  { key: 'existing-projects', label: 'Existing Projects', icon: FolderOpen },
   { key: 'templates', label: 'Templates', icon: Layers },
   { key: 'dynamic-forms', label: 'Survey Forms (Builder)', icon: FormInput },
   { key: 'form-responses', label: 'Form Responses', icon: FileText },
@@ -27,12 +30,12 @@ const NAV_ITEMS = [
   { key: 'team', label: 'Team Members', icon: Users },
   { key: 'entries', label: 'All Entries', icon: FileText },
   { key: 'reports', label: 'Reports', icon: BarChart3 },
-  { key: 'plans', label: 'Plans & Pricing', icon: CreditCard },
 ];
 
 export default function Sidebar({ active, onChange, user, onLogout }) {
   return (
-<div className="w-64 max-w-full h-dvh md:h-full md:min-h-dvh bg-gradient-to-b from-blue-900 to-blue-800 flex flex-col shadow-xl">      {/* Logo Section */}
+    <div className="w-64 max-w-full h-dvh md:h-full md:min-h-dvh bg-gradient-to-b from-blue-900 to-blue-800 flex flex-col shadow-xl">
+      {/* Logo Section */}
       <div className="p-6 border-b border-indigo-700/50">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center shadow-lg p-1.5">
@@ -57,7 +60,7 @@ export default function Sidebar({ active, onChange, user, onLogout }) {
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 p-4 space-y-1 mt-2">
+      <nav className="flex-1 p-4 space-y-1 mt-2 overflow-y-auto">
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
           const isActive = active === item.key;

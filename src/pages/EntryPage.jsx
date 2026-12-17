@@ -4,6 +4,7 @@ import { Folder, MapPin, ChevronLeft, ClipboardList, WifiOff, RefreshCw, Home } 
 import api from '../api/axios';
 import toast from 'react-hot-toast';
 import SurveyForm from './SuperAdmin/SurveyForm';
+import SurveyEntry from './SuperAdmin/SurveyEntry'; // NEW: Educational & Business quick surveys
 import {
   getPendingSubmissions,
   syncPendingSubmissions,
@@ -25,6 +26,7 @@ export default function EntryPage() {
   const [selectedProject, setSelectedProject] = useState('');
   const [selectedFormType, setSelectedFormType] = useState('');
   const [search, setSearch] = useState('');
+  const [quickSurveyOpen, setQuickSurveyOpen] = useState(false); // NEW
 
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   const [pendingCount, setPendingCount] = useState(getPendingSubmissions().length);
@@ -106,7 +108,11 @@ export default function EntryPage() {
     setPendingCount(getPendingSubmissions().length);
   };
 
-  const filteredProjects = projects.filter((p) => p.name?.toLowerCase().includes(search.toLowerCase()));
+  // Educational/Business names ni normal projects list lo malli chupinchakudadu
+  const QUICK_SURVEY_NAMES = ['Educational Survey', 'Business Survey'];
+  const filteredProjects = projects
+    .filter((p) => !QUICK_SURVEY_NAMES.includes(p.name))
+    .filter((p) => p.name?.toLowerCase().includes(search.toLowerCase()));
   const activeProject = projects.find((p) => p._id === selectedProject);
   const enabledList = activeProject?.enabledForms || [];
   const step = !selectedProject ? 1 : !selectedFormType ? 2 : 3;
@@ -161,54 +167,64 @@ export default function EntryPage() {
             </button>
           </div>
           <h1 className="text-2xl font-bold text-gray-900">New Entry</h1>
-          <p className="text-gray-500 text-sm mt-1">Select a project and a form type to start a field survey.</p>
+          <p className="text-gray-500 text-sm mt-1">Pick a quick survey, or select a project and a form type.</p>
         </div>
 
-        {/* Step 1: pick project */}
+        {/* NEW: Educational & Business quick surveys (step 1 lo matrame) */}
         {step === 1 && (
-          projects.length === 0 ? (
-            <div className="text-center py-14 bg-white rounded-2xl border border-gray-100">
-              <Folder className="w-10 h-10 text-gray-300 mx-auto mb-3" />
-              <p className="text-gray-500 text-sm">
-                No active projects are assigned to you yet.<br />Ask your Super Admin or Admin to assign one.
-              </p>
-            </div>
-          ) : (
-            <div>
-              {projects.length > 4 && (
-                <input
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search your projects..."
-                  className="w-full mb-4 px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                />
-              )}
-              <div className="grid gap-3">
-                {filteredProjects.map((p) => (
-                  <button
-                    key={p._id}
-                    onClick={() => setSelectedProject(p._id)}
-                    className="text-left p-4 bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md hover:border-blue-200 transition-all flex items-start gap-3"
-                  >
-                    <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center shrink-0">
-                      <Folder className="w-5 h-5 text-blue-600" />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="font-semibold text-gray-900 truncate">{p.name}</p>
-                      {p.location?.address && (
-                        <div className="flex items-start gap-1 mt-0.5">
-                          <MapPin className="w-3 h-3 shrink-0 text-gray-500 mt-0.5" />
-                          <p className="text-xs text-gray-500 line-clamp-2 leading-relaxed">
-                            {p.location.address}
-                          </p>
-                        </div>
-                      )}
-                    </div>
-                  </button>
-                ))}
+          <div className="mb-8">
+            <SurveyEntry onOpenChange={setQuickSurveyOpen} onOffline={handleOfflineSave} />
+          </div>
+        )}
+
+        {/* Step 1: pick project (quick survey open lo unte hide) */}
+        {step === 1 && !quickSurveyOpen && (
+          <>
+            <h2 className="text-lg font-semibold text-gray-800 mb-3">Your projects</h2>
+            {filteredProjects.length === 0 && !search ? (
+              <div className="text-center py-14 bg-white rounded-2xl border border-gray-100">
+                <Folder className="w-10 h-10 text-gray-300 mx-auto mb-3" />
+                <p className="text-gray-500 text-sm">
+                  No active projects are assigned to you yet.<br />Ask your Super Admin or Admin to assign one.
+                </p>
               </div>
-            </div>
-          )
+            ) : (
+              <div>
+                {projects.length > 4 && (
+                  <input
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    placeholder="Search your projects..."
+                    className="w-full mb-4 px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                )}
+                <div className="grid gap-3">
+                  {filteredProjects.map((p) => (
+                    <button
+                      key={p._id}
+                      onClick={() => setSelectedProject(p._id)}
+                      className="text-left p-4 bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md hover:border-blue-200 transition-all flex items-start gap-3"
+                    >
+                      <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center shrink-0">
+                        <Folder className="w-5 h-5 text-blue-600" />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="font-semibold text-gray-900 truncate">{p.name}</p>
+                        {p.location?.address && (
+                          <div className="flex items-start gap-1 mt-0.5">
+                            <MapPin className="w-3 h-3 shrink-0 text-gray-500 mt-0.5" />
+                            <p className="text-xs text-gray-500 line-clamp-2 leading-relaxed">
+                              {p.location.address}
+                            </p>
+                          </div>
+                        )}
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </>
         )}
 
         {/* Step 2: pick form type */}

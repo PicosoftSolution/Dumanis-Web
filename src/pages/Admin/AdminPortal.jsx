@@ -11,6 +11,7 @@ import DynamicFormBuilder from '../SuperAdmin/DynamicFormBuilder';
 import FormResponsesViewer from '../SuperAdmin/FormResponsesViewer';
 import TeamLeads from './Teamleads'; // NEW: change path if your TeamLeads.jsx is in another folder
 import PricingPlans from './PricingPlans'; 
+import ExistingProjects from './ExistingProjects'; // NEW: Educational & Business projects
 import api from '../../api/axios';
 
 // Admin Portal — same shell/pages as the Super Admin portal, but every API
@@ -74,6 +75,8 @@ export default function AdminPortal() {
         return <Dashboard stats={stats} projects={projects} users={users} user={user} />;
       case 'projects':
         return <Projects />;
+      case 'existing-projects': // NEW
+        return <ExistingProjects />;
       case 'templates':
         return <Templates />;
       case 'forms':
